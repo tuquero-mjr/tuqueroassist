@@ -10,6 +10,8 @@ You have two main options:
 
 This guide covers Option 1 (Separate Deployment), which is simpler and keeps the apps independent.
 
+**Note for Wix Users**: If your domain is registered through Wix, see the Wix-specific DNS instructions in Step 2.2 below.
+
 ---
 
 ## Step 1: Deploy to Vercel
@@ -71,6 +73,51 @@ GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYour key here\n-----END PRIVATE
 ### 2.2 Configure DNS
 
 In your domain registrar (where tuqueroandco.com is managed):
+
+#### For Wix Users (Domain Registered with Wix)
+
+If your domain is registered through Wix, you have two options:
+
+**Option 1: Use Wix DNS Management (Recommended)**
+
+1. Log in to your [Wix account](https://www.wix.com/my-account/site-selector)
+2. Go to **Settings** → **Domains** (or **Premium** → **Domains**)
+3. Click on your domain (tuqueroandco.com)
+4. Click **"Manage DNS"** or **"DNS Settings"**
+5. Click **"Add Record"** or **"Add DNS Record"**
+6. Select **CNAME** as the record type
+7. Fill in:
+   - **Name/Host**: `inventory` (just the subdomain part, not the full domain)
+   - **Value/Target**: `cname.vercel-dns.com` (or the value Vercel shows you)
+   - **TTL**: `3600` (or leave as default)
+8. Click **Save**
+
+**Note**: If Wix doesn't allow CNAME records for subdomains (some Wix plans have limitations), use Option 2 below.
+
+**Option 2: Point Nameservers to Vercel (Advanced)**
+
+If you need more DNS control, you can point your domain's nameservers to Vercel:
+
+1. In Vercel, go to your project → **Settings** → **Domains**
+2. Add your root domain (tuqueroandco.com) - not just the subdomain
+3. Vercel will provide nameserver addresses
+4. In Wix:
+   - Go to **Settings** → **Domains**
+   - Click on your domain
+   - Find **"Nameservers"** or **"DNS Nameservers"**
+   - Change from Wix nameservers to Vercel's nameservers
+   - Save changes
+
+**⚠️ Important**: Changing nameservers will move ALL DNS management to Vercel. Your Wix site may stop working unless you configure it properly. Only do this if you're comfortable managing DNS in Vercel.
+
+**Option 3: Use External DNS Provider**
+
+If Wix DNS management is too limited, you can:
+1. Transfer DNS management to another provider (like Cloudflare, which is free)
+2. Point your domain's nameservers to the new provider
+3. Add the CNAME record there
+
+#### For Other Domain Registrars
 
 **Option A: CNAME Record (Recommended)**
 ```
@@ -163,6 +210,24 @@ Vercel automatically provisions SSL certificates via Let's Encrypt. Once DNS is 
 1. Check DNS propagation: Use [whatsmydns.net](https://www.whatsmydns.net)
 2. Verify CNAME/A record is correct
 3. Check Vercel dashboard for domain status
+
+### Wix-Specific Issues
+
+**"CNAME record not available" or "Cannot add subdomain"**
+- Some Wix plans have limitations on DNS management
+- Solution: Consider upgrading your Wix plan, or use an external DNS provider (like Cloudflare - free)
+- Alternative: Point your domain's nameservers to Vercel (see Option 2 in Step 2.2)
+
+**"Subdomain not working after adding DNS record"**
+- Wix DNS changes can take longer to propagate (up to 48 hours)
+- Make sure you only entered `inventory` in the Name field, not `inventory.tuqueroandco.com`
+- Verify the CNAME value matches exactly what Vercel provided (usually `cname.vercel-dns.com`)
+- Check that your Wix site is still working - if not, you may have accidentally modified the wrong DNS record
+
+**"Wix site stopped working after DNS changes"**
+- If you changed nameservers, your Wix site needs to be reconfigured
+- Contact Wix support or revert nameserver changes
+- Consider using a subdomain-specific DNS provider instead
 
 ### OAuth Redirect Errors
 
